@@ -10,10 +10,17 @@ dependencies:
   flutter:
     sdk: flutter
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
 
+  provider: any
+  shared_preferences: any
+  connectivity_plus: any
+  mqtt_client: any
+  http: any
+  flutter_bloc: any
 flutter:
   uses-material-design: true

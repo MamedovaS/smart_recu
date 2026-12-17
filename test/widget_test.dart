@@ -1,39 +1,31 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_recu/main.dart';
+import 'package:smart_recu/app/app.dart';
 
 void main() {
-  testWidgets('number is added to the fan speed', (WidgetTester tester) async {
-    await tester.pumpWidget(const SmartRecuApp());
-    expect(find.text('30%'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField), '20');
-    await tester.tap(find.text('Apply'));
-    await tester.pump();
-
-    expect(find.text('50%'), findsOneWidget);
-  });
-
-  testWidgets('Avada Kedavra switches the recuperator off', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('login opens register page', (WidgetTester tester) async {
     await tester.pumpWidget(const SmartRecuApp());
 
-    await tester.enterText(find.byType(TextField), 'Avada Kedavra');
-    await tester.tap(find.text('Apply'));
-    await tester.pump();
+    await tester.tap(find.text('No account? Register'));
+    await tester.pumpAndSettle();
 
-    expect(find.text('0%'), findsOneWidget);
-    expect(find.text('Mode: Off'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 
-  testWidgets('invalid input shows an error', (WidgetTester tester) async {
-    await tester.pumpWidget(const SmartRecuApp());
+  for (final Size size in const <Size>[Size(750, 1334), Size(2048, 1536)]) {
+    testWidgets('home page fits ${size.width}x${size.height}', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
 
-    await tester.enterText(find.byType(TextField), 'abc');
-    await tester.tap(find.text('Apply'));
-    await tester.pump();
+      await tester.pumpWidget(const SmartRecuApp());
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Not a number'), findsOneWidget);
-  });
+      expect(find.text('Mode: Eco'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
