@@ -11,13 +11,13 @@ dependencies:
     sdk: flutter
 
   material_ui: any
+  provider: ^6.1.6
+  shared_preferences: ^2.5.6
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
 
-  provider: any
-  shared_preferences: any
   connectivity_plus: any
   mqtt_client: any
   http: any
