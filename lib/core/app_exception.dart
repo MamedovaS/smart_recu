@@ -19,3 +19,9 @@ class ValidationException extends AppException {
 class NetworkException extends AppException {
   const NetworkException(super.message);
 }
+
+class ApiException extends AppException {
+  const ApiException(super.message, this.statusCode);
+
+  final int statusCode;
+}

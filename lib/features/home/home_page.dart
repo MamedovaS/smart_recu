@@ -7,8 +7,9 @@ import 'package:smart_recu/data/models/user.dart';
 import 'package:smart_recu/domain/auth_service.dart';
 import 'package:smart_recu/domain/preset_service.dart';
 import 'package:smart_recu/features/auth/logout.dart';
+import 'package:smart_recu/features/home/greeting.dart';
 import 'package:smart_recu/features/home/preset_dialog.dart';
-import 'package:smart_recu/features/home/preset_tile.dart';
+import 'package:smart_recu/features/home/preset_list.dart';
 import 'package:smart_recu/features/home/sensor_panel.dart';
 import 'package:smart_recu/widgets/confirm_dialog.dart';
 import 'package:smart_recu/widgets/responsive_body.dart';
@@ -22,28 +23,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<Preset> _presets = const <Preset>[];
+  late Future<List<Preset>> _presets = context.read<PresetService>().all();
+  late final Future<User?> _user = context.read<AuthService>().currentUser();
   int _speed = 30;
-  String _name = '';
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final PresetService presets = context.read<PresetService>();
-    final AuthService auth = context.read<AuthService>();
-    final List<Preset> list = await presets.all();
-    final User? user = await auth.currentUser();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _presets = list;
-      _name = user?.name ?? '';
-    });
+  void _reload() {
+    setState(() => _presets = context.read<PresetService>().all());
   }
 
   Future<void> _run(Future<void> Function(PresetService) action) async {
@@ -54,7 +39,9 @@ class _HomePageState extends State<HomePage> {
     } on AppException catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(error.message)));
     }
-    await _load();
+    if (mounted) {
+      _reload();
+    }
   }
 
   Future<void> _edit([Preset? preset]) async {
@@ -107,28 +94,20 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            if (_name.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Hello, $_name',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
+            Greeting(user: _user),
             SpeedCard(speed: _speed),
             const SizedBox(height: 16),
             const SensorPanel(),
             const SizedBox(height: 24),
             Text('Presets', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            for (final Preset preset in _presets)
-              PresetTile(
-                name: preset.name,
-                speed: preset.speed,
-                onTap: () => setState(() => _speed = preset.speed),
-                onEdit: () => _edit(preset),
-                onDelete: () => _delete(preset),
-              ),
+            PresetList(
+              future: _presets,
+              onSelect: (Preset p) => setState(() => _speed = p.speed),
+              onEdit: _edit,
+              onDelete: _delete,
+              onRetry: _reload,
+            ),
             const SizedBox(height: 80),
           ],
         ),
