@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:smart_recu/app/routes.dart';
-import 'package:smart_recu/domain/auth_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_recu/state/auth/auth_cubit.dart';
 import 'package:smart_recu/widgets/confirm_dialog.dart';
 
-/// Asks for confirmation, then ends the session and opens the login page.
+/// Asks for confirmation, closes pushed pages and ends the session.
 Future<void> confirmAndLogout(BuildContext context) async {
-  final AuthService auth = context.read<AuthService>();
+  final AuthCubit cubit = context.read<AuthCubit>();
   final NavigatorState navigator = Navigator.of(context);
   final bool ok = await confirmDialog(
     context,
@@ -14,12 +13,8 @@ Future<void> confirmAndLogout(BuildContext context) async {
     message: 'You will need to sign in again.',
     confirmLabel: 'Log out',
   );
-  if (!ok) {
-    return;
+  if (ok) {
+    navigator.popUntil((Route<dynamic> route) => route.isFirst);
+    await cubit.logout();
   }
-  await auth.logout();
-  navigator.pushNamedAndRemoveUntil(
-    Routes.login,
-    (Route<dynamic> route) => false,
-  );
 }

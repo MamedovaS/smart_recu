@@ -1,7 +1,6 @@
-import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_recu/app/app.dart';
+import 'package:smart_recu/app/providers.dart';
 import 'package:smart_recu/data/connectivity/connectivity_service.dart';
 import 'package:smart_recu/data/models/sensor_reading.dart';
 import 'package:smart_recu/data/repositories/local_auth_repository.dart';
@@ -43,17 +42,11 @@ Future<SharedPreferences> freshPrefs() async {
 
 SmartRecuApp buildApp(SharedPreferences prefs, {bool online = true}) {
   return SmartRecuApp(
-    providers: <SingleChildWidget>[
-      Provider<AuthService>.value(
-        value: AuthService(LocalAuthRepository(prefs)),
-      ),
-      Provider<PresetService>.value(
-        value: PresetService(LocalPresetRepository(prefs)),
-      ),
-      Provider<ConnectivityService>.value(
-        value: FakeConnectivity(online: online),
-      ),
-      Provider<SensorService>.value(value: FakeSensors()),
-    ],
+    providers: buildProviders(
+      auth: AuthService(LocalAuthRepository(prefs)),
+      presets: PresetService(LocalPresetRepository(prefs)),
+      network: FakeConnectivity(online: online),
+      sensors: FakeSensors(),
+    ),
   );
 }

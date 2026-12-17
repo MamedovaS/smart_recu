@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_recu/app/routes.dart';
-import 'package:smart_recu/core/app_exception.dart';
 import 'package:smart_recu/core/validators.dart';
-import 'package:smart_recu/data/connectivity/connectivity_service.dart';
-import 'package:smart_recu/domain/auth_service.dart';
+import 'package:smart_recu/state/auth/auth_cubit.dart';
+import 'package:smart_recu/state/auth/auth_state.dart';
 import 'package:smart_recu/widgets/app_text_field.dart';
 import 'package:smart_recu/widgets/auth_header.dart';
 import 'package:smart_recu/widgets/primary_button.dart';
 import 'package:smart_recu/widgets/responsive_body.dart';
 
+/// Stateful only because it owns the text controllers.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -21,7 +21,6 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  bool _loading = false;
 
   @override
   void dispose() {
@@ -30,29 +29,9 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-    final AuthService auth = context.read<AuthService>();
-    final ConnectivityService network = context.read<ConnectivityService>();
-    final NavigatorState navigator = Navigator.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    setState(() => _loading = true);
-    try {
-      if (!await network.isOnline()) {
-        throw const NetworkException(
-          'No internet connection. Connect to the network and try again.',
-        );
-      }
-      await auth.login(email: _email.text, password: _password.text);
-      navigator.pushReplacementNamed(Routes.home);
-    } on AppException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      context.read<AuthCubit>().login(_email.text, _password.text);
     }
   }
 
@@ -86,10 +65,15 @@ class _LoginPageState extends State<LoginPage> {
                   validator: (String? v) =>
                       Validators.notEmpty(v, 'Enter your password'),
                 ),
-                PrimaryButton(
-                  label: 'Sign in',
-                  loading: _loading,
-                  onPressed: _submit,
+                BlocBuilder<AuthCubit, AuthState>(
+                  buildWhen: (AuthState a, AuthState b) => a.busy != b.busy,
+                  builder: (BuildContext context, AuthState state) {
+                    return PrimaryButton(
+                      label: 'Sign in',
+                      loading: state.busy,
+                      onPressed: _submit,
+                    );
+                  },
                 ),
                 TextButton(
                   onPressed: () =>
