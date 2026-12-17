@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:smart_recu/app/routes.dart';
 import 'package:smart_recu/core/app_exception.dart';
 import 'package:smart_recu/core/validators.dart';
+import 'package:smart_recu/data/connectivity/connectivity_service.dart';
 import 'package:smart_recu/domain/auth_service.dart';
 import 'package:smart_recu/widgets/app_text_field.dart';
 import 'package:smart_recu/widgets/auth_header.dart';
@@ -38,10 +39,16 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
     final AuthService auth = context.read<AuthService>();
+    final ConnectivityService network = context.read<ConnectivityService>();
     final NavigatorState navigator = Navigator.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _loading = true);
     try {
+      if (!await network.isOnline()) {
+        throw const NetworkException(
+          'No internet connection. Connect to the network and try again.',
+        );
+      }
       await auth.register(
         name: _name.text,
         email: _email.text,

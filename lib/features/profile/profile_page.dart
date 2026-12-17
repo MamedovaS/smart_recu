@@ -60,16 +60,18 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _leave({required bool deleteAccount}) async {
     final AuthService auth = context.read<AuthService>();
     final NavigatorState navigator = Navigator.of(context);
+    final bool ok = await confirmDialog(
+      context,
+      title: deleteAccount ? 'Delete account?' : 'Log out?',
+      message: deleteAccount
+          ? 'Your account will be removed from this device.'
+          : 'You will need to sign in again.',
+      confirmLabel: deleteAccount ? 'Delete' : 'Log out',
+    );
+    if (!ok) {
+      return;
+    }
     if (deleteAccount) {
-      final bool ok = await confirmDialog(
-        context,
-        title: 'Delete account?',
-        message: 'Your account will be removed from this device.',
-        confirmLabel: 'Delete',
-      );
-      if (!ok) {
-        return;
-      }
       await auth.deleteAccount();
     } else {
       await auth.logout();

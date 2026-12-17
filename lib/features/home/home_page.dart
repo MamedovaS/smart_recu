@@ -6,13 +6,13 @@ import 'package:smart_recu/data/models/preset.dart';
 import 'package:smart_recu/data/models/user.dart';
 import 'package:smart_recu/domain/auth_service.dart';
 import 'package:smart_recu/domain/preset_service.dart';
+import 'package:smart_recu/features/auth/logout.dart';
 import 'package:smart_recu/features/home/preset_dialog.dart';
 import 'package:smart_recu/features/home/preset_tile.dart';
+import 'package:smart_recu/features/home/sensor_panel.dart';
 import 'package:smart_recu/widgets/confirm_dialog.dart';
 import 'package:smart_recu/widgets/responsive_body.dart';
 import 'package:smart_recu/widgets/speed_card.dart';
-import 'package:smart_recu/widgets/stat_grid.dart';
-import 'package:smart_recu/widgets/stat_tile.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -91,6 +91,11 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.person_outline),
             onPressed: () => Navigator.pushNamed(context, Routes.profile),
           ),
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => confirmAndLogout(context),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -112,13 +117,7 @@ class _HomePageState extends State<HomePage> {
               ),
             SpeedCard(speed: _speed),
             const SizedBox(height: 16),
-            const StatGrid(
-              tiles: <StatTile>[
-                StatTile(
-                    icon: Icons.filter_alt, label: 'Filter', value: '82 %'),
-                StatTile(icon: Icons.bolt, label: 'Power', value: '45 W'),
-              ],
-            ),
+            const SensorPanel(),
             const SizedBox(height: 24),
             Text('Presets', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),

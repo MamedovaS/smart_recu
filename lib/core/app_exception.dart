@@ -15,3 +15,7 @@ class AuthException extends AppException {
 class ValidationException extends AppException {
   const ValidationException(super.message);
 }
+
+class NetworkException extends AppException {
+  const NetworkException(super.message);
+}
